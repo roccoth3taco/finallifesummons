@@ -9,6 +9,15 @@ jobs:
         with: {distribution: temurin, java-version: '25'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.8.0'}
-      - run: gradle build
+      - name: Find the project and build it
+        run: |
+          if [ -z "$(find . -name build.gradle)" ]; then
+            for z in $(find . -name '*.zip'); do unzip -o "$z"; done
+          fi
+          f=$(find . -name build.gradle | head -1)
+          if [ -z "$f" ]; then echo "build.gradle is missing. Upload the project zip."; exit 1; fi
+          cd "$(dirname "$f")"
+          if [ ! -f src/main/resources/fabric.mod.json ]; then echo "The src folder is missing or in the wrong place."; ls -R; exit 1; fi
+          gradle build
       - uses: actions/upload-artifact@v4
-        with: {name: summon-arrival, path: build/libs/*.jar}
+        with: {name: summon-arrival, path: '**/build/libs/*.jar'}
